@@ -14,6 +14,12 @@
   }
 }
 
+// O aviso fica dentro da lista de itens, e não direto no cartão: o espaçamento global (.cartao > .corpo) não chega nele.
+.vazio {
+  margin: 0;
+  padding: 12px 16px;
+}
+
 .item {
   display: grid;
   grid-template-columns: 32px 1fr auto;

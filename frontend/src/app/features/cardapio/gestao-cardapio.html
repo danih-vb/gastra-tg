@@ -144,7 +144,7 @@
           </button>
         </div>
         @if (destaqueTipo === 'MetaDoMes') {
-          <div class="campo">
+          <div class="campo campo-meta">
             <label for="destaque-meta">Unidades a vender no mês</label>
             <input class="entrada" id="destaque-meta" name="meta" type="number" min="1" max="10000" [(ngModel)]="destaqueMeta" />
           </div>
@@ -443,12 +443,23 @@
         </div>
         <fieldset class="campo">
           <legend class="rotulo">Itens</legend>
+          <label class="sr" for="promo-busca">Buscar item</label>
+          <input
+            class="entrada"
+            id="promo-busca"
+            type="search"
+            placeholder="Buscar item"
+            [value]="buscaDaPromocao()"
+            (input)="buscaDaPromocao.set($any($event.target).value)"
+          />
           <div class="grade-itens">
-            @for (item of itens(); track item.id) {
+            @for (item of itensParaPromocao(); track item.id) {
               <label>
                 <input type="checkbox" [checked]="itensDaPromocao().includes(item.id)" (change)="alternarItemDaPromocao(item.id)" />
                 {{ item.nome }}
               </label>
+            } @empty {
+              <span class="suave">Nenhum item encontrado.</span>
             }
           </div>
         </fieldset>

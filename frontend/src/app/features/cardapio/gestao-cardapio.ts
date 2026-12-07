@@ -41,6 +41,11 @@ export function precoComDesconto(preco: number, tipo: TipoDesconto, valor: numbe
  * UC05–UC09 — cardápio e promoções, para Gerente e Coordenador (RF19–RF22). As validações ficam na API: a tela
  * mostra as mensagens que ela devolve, para as regras não existirem em dois lugares.
  */
+/** Para a busca achar "gateau" em "Petit gâteau" e "acai" em "Açaí". */
+function semAcento(texto: string): string {
+  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
 @Component({
   selector: 'app-gestao-cardapio',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,6 +90,13 @@ export class GestaoCardapio {
   protected readonly tipoDesconto = signal<TipoDesconto>('Percentual');
   protected readonly valorDaPromocao = signal('');
   protected readonly itensDaPromocao = signal<number[]>([]);
+  protected readonly buscaDaPromocao = signal('');
+
+  /** Itens que a busca do formulário deixa à vista; os já marcados continuam na promoção mesmo fora do filtro. */
+  protected readonly itensParaPromocao = computed(() => {
+    const termo = semAcento(this.buscaDaPromocao().trim());
+    return this.itens().filter((item) => !termo || semAcento(item.nome).includes(termo));
+  });
 
   protected readonly CATEGORIAS = CATEGORIAS;
   protected readonly FLAGS = FLAGS;
@@ -147,6 +159,7 @@ export class GestaoCardapio {
     this.tipoDesconto.set('Percentual');
     this.valorDaPromocao.set('');
     this.itensDaPromocao.set([]);
+    this.buscaDaPromocao.set('');
     this.abrir('nova-promocao');
   }
 

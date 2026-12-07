@@ -1,11 +1,11 @@
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GastraApiService } from '../../../core/api/gastra-api.service';
 import { FlagDietetica, ItemCardapio } from '../../../core/api/modelos';
 import { mensagensDeErro } from '../../../shared/erros';
 import { Folha } from '../../../shared/folha/folha';
-import { CHAVE_DA_MESA } from '../conta/conta-do-cliente';
+import { lerCodigoDaMesa } from '../conta/conta-do-cliente';
 import { Icone } from '../../../shared/icone/icone';
 import { CATEGORIAS, FLAGS, ICONES_DAS_FLAGS } from '../../../shared/rotulos';
 
@@ -25,13 +25,6 @@ function lerLista(): number[] {
   }
 }
 
-function lerCodigoDaMesa(): string | null {
-  try {
-    return sessionStorage.getItem(CHAVE_DA_MESA);
-  } catch {
-    return null;
-  }
-}
 
 @Component({
   selector: 'app-cardapio-digital',
@@ -87,8 +80,72 @@ export class CardapioDigital {
     })).filter((grupo) => grupo.itens.length > 0),
   );
 
+  /** A seção que o cliente está vendo, destacada nos atalhos. Antes de rolar, é a primeira. */
+  private readonly secaoVista = signal<string | null>(null);
+  protected readonly secaoAtual = computed(() => {
+    const chaves = this.grupos().map((grupo) => grupo.chave as string);
+    const vista = this.secaoVista();
+    return vista && chaves.includes(vista) ? vista : (chaves[0] ?? null);
+  });
+
   constructor() {
     this.carregar();
+
+    const aoRolar = (): void => this.acompanharRolagem();
+    window.addEventListener('scroll', aoRolar, { passive: true });
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('scroll', aoRolar));
+  }
+
+  /** Enquanto a tela desliza até a seção escolhida, os atalhos do meio do caminho não acendem. */
+  private pulando = false;
+  private fimDoPulo?: ReturnType<typeof setTimeout>;
+
+  /** Pula para a seção (Entradas, Pratos...) sem o cliente rolar o cardápio inteiro. */
+  protected irPara(chave: string): void {
+    this.marcarSecao(chave);
+    this.pulando = true;
+    this.esperarFimDoPulo();
+    document.getElementById(`secao-${chave}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  private esperarFimDoPulo(): void {
+    clearTimeout(this.fimDoPulo);
+    this.fimDoPulo = setTimeout(() => (this.pulando = false), 200);
+  }
+
+  /** A seção atual é a última cujo título já passou por baixo dos atalhos; no fim da página, a última de todas. */
+  private acompanharRolagem(): void {
+    if (this.pulando) {
+      this.esperarFimDoPulo();
+      return;
+    }
+    const atalhos = document.querySelector('.secoes');
+    if (!atalhos) return;
+    // Folga maior que a do scroll-margin das seções: a seção para onde o atalho pulou já conta como vista.
+    const limite = atalhos.getBoundingClientRect().bottom + 32;
+    const chaves = this.grupos().map((grupo) => grupo.chave as string);
+    const noFim = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+
+    let atual = chaves[0] ?? null;
+    for (const chave of chaves) {
+      const secao = document.getElementById(`secao-${chave}`);
+      if (secao && secao.getBoundingClientRect().top <= limite) atual = chave;
+    }
+    this.marcarSecao(noFim ? (chaves.at(-1) ?? atual) : atual);
+  }
+
+  /** Destaca o atalho e o traz para a vista, se a fileira estiver rolada para o lado. */
+  private marcarSecao(chave: string | null): void {
+    if (!chave || chave === this.secaoAtual()) {
+      this.secaoVista.set(chave);
+      return;
+    }
+    this.secaoVista.set(chave);
+    const atalhos = document.querySelector<HTMLElement>('.secoes');
+    const atalho = atalhos?.querySelector<HTMLElement>(`[data-secao="${chave}"]`);
+    if (atalhos && atalho) {
+      atalhos.scrollTo?.({ left: atalho.offsetLeft - (atalhos.clientWidth - atalho.offsetWidth) / 2, behavior: 'smooth' });
+    }
   }
 
   protected alternarFiltro(flag: FlagDietetica): void {

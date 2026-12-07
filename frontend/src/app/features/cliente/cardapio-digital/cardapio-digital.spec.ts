@@ -56,6 +56,22 @@ describe('Cardápio digital (UC19)', () => {
     return (pagina.textContent ?? '').replace(/ /g, ' ');
   }
 
+  it('os atalhos levam direto a cada seção do cardápio', async () => {
+    const pagina = await renderizar();
+    const atalhos = [...pagina.querySelectorAll<HTMLButtonElement>('.secoes .secao')];
+    expect(atalhos.map((a) => a.textContent!.trim())).toEqual(['Pratos', 'Sobremesas']);
+
+    expect(atalhos[0].getAttribute('aria-current')).toBe('true');
+
+    const sobremesas = pagina.querySelector<HTMLElement>('#secao-Sobremesa')!;
+    sobremesas.scrollIntoView = vi.fn();
+    atalhos[1].click();
+    await fixture.whenStable();
+    expect(sobremesas.scrollIntoView).toHaveBeenCalled();
+    expect(atalhos[1].getAttribute('aria-current')).toBe('true');
+    expect(atalhos[0].getAttribute('aria-current')).toBeNull();
+  });
+
   function chip(pagina: HTMLElement, rotulo: string): HTMLButtonElement {
     return [...pagina.querySelectorAll<HTMLButtonElement>('.chip')].find((c) =>
       c.textContent?.includes(rotulo),
