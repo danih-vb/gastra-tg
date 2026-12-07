@@ -87,6 +87,16 @@ describe('FecharConta (UC14)', () => {
     expect(texto(pagina)).toContain('Fechar conta · R$ 110,00');
   });
 
+  it('conta sem nada cobrado também fecha, para liberar mesa aberta por engano', async () => {
+    const pagina = await renderizar({ itens: [] });
+    const botao = pagina.querySelector<HTMLButtonElement>('.rodape-fixo .botao')!;
+
+    expect(botao.disabled).toBe(false);
+    botao.click();
+    await fixture.whenStable();
+    expect(texto(pagina)).toContain('Total de R$ 0,00');
+  });
+
   it('fecha depois de confirmar', async () => {
     const pagina = await renderizar({ itens: [itemDoPedido({ status: 'Entregue', valor: 100 })] });
 

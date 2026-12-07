@@ -95,7 +95,7 @@
     <button
       class="botao largo"
       type="button"
-      [disabled]="pendentes().length > 0 || !cobrados().length || salvando()"
+      [disabled]="pendentes().length > 0 || salvando()"
       (click)="confirmando.set(true)"
     >
       Fechar conta · {{ comanda.total | currency: 'BRL' }}
