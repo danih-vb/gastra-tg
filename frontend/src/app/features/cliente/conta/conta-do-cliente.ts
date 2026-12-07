@@ -17,6 +17,15 @@ const INTERVALO_MS = 1_000;
 /** Código da mesa na aba atual, para o cardápio chamar o garçom. Some ao fechar a aba. */
 export const CHAVE_DA_MESA = 'gastra.mesaDaAba';
 
+/** O código guardado pela conta nesta aba, ou null se o cliente não entrou pelo QR (ou o navegador não guarda). */
+export function lerCodigoDaMesa(): string | null {
+  try {
+    return sessionStorage.getItem(CHAVE_DA_MESA);
+  } catch {
+    return null;
+  }
+}
+
 @Component({
   selector: 'app-conta-do-cliente',
   changeDetection: ChangeDetectionStrategy.OnPush,

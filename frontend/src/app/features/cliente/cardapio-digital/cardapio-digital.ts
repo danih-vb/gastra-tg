@@ -5,7 +5,7 @@ import { GastraApiService } from '../../../core/api/gastra-api.service';
 import { FlagDietetica, ItemCardapio } from '../../../core/api/modelos';
 import { mensagensDeErro } from '../../../shared/erros';
 import { Folha } from '../../../shared/folha/folha';
-import { CHAVE_DA_MESA } from '../conta/conta-do-cliente';
+import { lerCodigoDaMesa } from '../conta/conta-do-cliente';
 import { Icone } from '../../../shared/icone/icone';
 import { CATEGORIAS, FLAGS, ICONES_DAS_FLAGS } from '../../../shared/rotulos';
 
@@ -25,13 +25,6 @@ function lerLista(): number[] {
   }
 }
 
-function lerCodigoDaMesa(): string | null {
-  try {
-    return sessionStorage.getItem(CHAVE_DA_MESA);
-  } catch {
-    return null;
-  }
-}
 
 @Component({
   selector: 'app-cardapio-digital',

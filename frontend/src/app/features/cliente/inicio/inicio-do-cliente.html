@@ -2,6 +2,16 @@
   <h1>GASTRA</h1>
 </div>
 
+@if (codigoDaMesa) {
+  <a class="cartao opcao" [routerLink]="['/cliente/conta', codigoDaMesa]">
+    <span class="marca-opcao"><app-icone nome="qr" /></span>
+    <span class="texto">
+      <strong>Ver a minha conta</strong>
+    </span>
+    <app-icone nome="avancar" />
+  </a>
+}
+
 <a class="cartao opcao" routerLink="/cliente/cardapio">
   <span class="marca-opcao"><app-icone nome="cardapio" /></span>
   <span class="texto">
