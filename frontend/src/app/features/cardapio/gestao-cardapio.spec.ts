@@ -210,6 +210,36 @@ describe('Gestão do cardápio (UC05–UC09)', () => {
     await fixture.whenStable();
   });
 
+  it('a busca da promoção filtra os itens, sem acento, e não desmarca o que já foi escolhido', async () => {
+    const pagina = await renderizar();
+
+    botao(pagina, 'Promoções').click();
+    await fixture.whenStable();
+    botao(pagina, 'Nova promoção').click();
+    await fixture.whenStable();
+    preencher(pagina, '#promo-valor', '20');
+    [...pagina.querySelectorAll<HTMLLabelElement>('.grade-itens label')].find((l) => l.textContent?.includes('Caipirinha'))!
+      .querySelector('input')!
+      .click();
+    await fixture.whenStable();
+
+    const nomes = (): string[] => [...pagina.querySelectorAll('.grade-itens label')].map((l) => l.textContent!.trim());
+    const todos = nomes().length;
+    preencher(pagina, '#promo-busca', 'LIMAO');
+    await fixture.whenStable();
+    expect(nomes()).toEqual(['Caipirinha de limão']);
+
+    preencher(pagina, '#promo-busca', 'zzz');
+    await fixture.whenStable();
+    expect(nomes()).toEqual([]);
+    expect(texto(pagina.querySelector('app-folha') as HTMLElement)).toContain('Nenhum item encontrado.');
+    expect(texto(pagina.querySelector('app-folha') as HTMLElement)).toContain('R$ 19,20');
+
+    preencher(pagina, '#promo-busca', '');
+    await fixture.whenStable();
+    expect(nomes().length).toBe(todos);
+  });
+
   it('remover promoção pede confirmação e chama a API', async () => {
     const pagina = await renderizar();
 
