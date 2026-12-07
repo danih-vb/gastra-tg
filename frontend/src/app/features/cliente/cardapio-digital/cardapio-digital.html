@@ -54,8 +54,16 @@
     }
   </section>
 
+  @if (grupos().length > 1) {
+    <nav class="secoes" aria-label="Seções do cardápio">
+      @for (grupo of grupos(); track grupo.chave) {
+        <button class="secao" type="button" (click)="irPara(grupo.chave)">{{ grupo.nome }}</button>
+      }
+    </nav>
+  }
+
   @for (grupo of grupos(); track grupo.chave) {
-    <section class="cartao" [attr.aria-labelledby]="'grupo-' + grupo.chave">
+    <section class="cartao grupo" [id]="'secao-' + grupo.chave" [attr.aria-labelledby]="'grupo-' + grupo.chave">
       <header>
         <h2 [id]="'grupo-' + grupo.chave">{{ grupo.nome }}</h2>
       </header>

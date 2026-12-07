@@ -169,3 +169,41 @@ button.foto {
   justify-content: space-between;
   font-size: 1.1rem;
 }
+
+// Atalhos para as seções: ficam presos logo abaixo da barra do topo enquanto o cliente rola.
+.secoes {
+  position: sticky;
+  top: var(--altura-da-barra);
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--fundo);
+  border-bottom: 1px solid var(--borda);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.secao {
+  flex: none;
+  min-height: 40px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--laranja-forte);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--laranja-suave);
+  border: 0;
+  border-radius: 999px;
+}
+
+// Ao pular para a seção, o título não fica escondido atrás da barra e dos atalhos.
+.grupo {
+  scroll-margin-top: calc(var(--altura-da-barra) + 72px);
+}

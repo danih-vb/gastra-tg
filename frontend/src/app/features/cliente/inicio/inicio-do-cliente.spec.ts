@@ -4,6 +4,8 @@ import { CHAVE_DA_MESA } from '../conta/conta-do-cliente';
 import { InicioDoCliente } from './inicio-do-cliente';
 
 describe('Início do cliente', () => {
+  // Outras telas do cliente guardam o código na aba: cada teste começa sem ele.
+  beforeEach(() => sessionStorage.removeItem(CHAVE_DA_MESA));
   afterEach(() => sessionStorage.removeItem(CHAVE_DA_MESA));
 
   async function links(): Promise<string[]> {

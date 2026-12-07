@@ -84,6 +84,11 @@ export class CardapioDigital {
     this.carregar();
   }
 
+  /** Pula para a seção (Entradas, Pratos...) sem o cliente rolar o cardápio inteiro. */
+  protected irPara(chave: string): void {
+    document.getElementById(`secao-${chave}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   protected alternarFiltro(flag: FlagDietetica): void {
     this.filtros.update((atuais) =>
       atuais.includes(flag) ? atuais.filter((f) => f !== flag) : [...atuais, flag],
